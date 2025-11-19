@@ -1,0 +1,72 @@
+# Dockerfile
+FROM python:3.11-slim
+
+WORKDIR /app
+
+# Install system dependencies
+RUN apt-get update && apt-get install -y \
+    gcc \
+    && rm -rf /var/lib/apt/lists/*
+
+# Copy requirements and install Python dependencies
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+
+# Copy application code
+COPY . .
+
+# Expose port
+EXPOSE 8000
+
+# Run the application
+CMD ["python", "-m", "src.main"]
+
+# ============================================
+# docker-compose.yml
+# ============================================
+# version: '3.8'
+# 
+# services:
+#   newsbot:
+#     build: .
+#     ports:
+#       - "8000:8000"
+#     environment:
+#       - MONGODB_URL=mongodb://mongodb:27017
+#       - MONGODB_DB_NAME=whatsapp_news_bot
+#     env_file:
+#       - .env
+#     depends_on:
+#       - mongodb
+#     restart: unless-stopped
+#     volumes:
+#       - ./whatsapp_session:/app/whatsapp_session
+# 
+#   mongodb:
+#     image: mongo:6
+#     ports:
+#       - "27017:27017"
+#     volumes:
+#       - mongodb_data:/data/db
+#     restart: unless-stopped
+# 
+# volumes:
+#   mongodb_data:
+
+# ============================================
+# .dockerignore
+# ============================================
+# __pycache__
+# *.pyc
+# *.pyo
+# *.pyd
+# .Python
+# env/
+# venv/
+# .env
+# .git
+# .gitignore
+# *.md
+# whatsapp_session/
+# last_message.txt
+# node_modules/
