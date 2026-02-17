@@ -1,0 +1,27 @@
+{
+  "name": "news-everyday",
+  "version": "1.0.0",
+  "description": "An intelligent news aggregation bot that delivers daily curated news headlines to WhatsApp groups/communities across multiple categories.",
+  "main": "whatsapp_bridge.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/MayankGargtmc/news-everyday.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/MayankGargtmc/news-everyday/issues"
+  },
+  "homepage": "https://github.com/MayankGargtmc/news-everyday#readme",
+  "dependencies": {
+    "body-parser": "^2.2.0",
+    "express": "^5.1.0",
+    "qrcode-terminal": "^0.12.0",
+    "whatsapp-web.js": "^1.34.2"
+  }
+}

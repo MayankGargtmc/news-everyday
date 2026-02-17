@@ -1,5 +1,5 @@
-from pydantic import BaseModel, Field
-from typing import Optional, List
+from pydantic import BaseModel, Field, field_validator
+from typing import Optional, List, Any
 from datetime import datetime
 from enum import Enum
 
@@ -35,6 +35,14 @@ class NewsArticleDB(NewsArticle):
     sent: bool = False
     sent_at: Optional[datetime] = None
     created_at: datetime = Field(default_factory=datetime.utcnow)
+    
+    @field_validator('id', mode='before')
+    @classmethod
+    def convert_objectid(cls, v: Any) -> Optional[str]:
+        """Convert MongoDB ObjectId to string"""
+        if v is None:
+            return None
+        return str(v)
     
     class Config:
         populate_by_name = True

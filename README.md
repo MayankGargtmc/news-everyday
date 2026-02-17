@@ -226,6 +226,13 @@ Trigger immediate news delivery (without waiting for scheduled time):
 curl -X POST http://localhost:8000/trigger-now
 ```
 
+### Debug
+
+Debug the unsent message 
+```bash
+curl http://localhost:8000/debug/unsent
+```
+
 Check the generated message in `last_message.txt`
 
 ### Get WhatsApp Group ID

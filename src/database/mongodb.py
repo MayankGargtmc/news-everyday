@@ -17,10 +17,11 @@ class MongoDB:
             self.client = AsyncIOMotorClient(settings.mongodb_url)
             self.db = self.client[settings.mongodb_db_name]
             
-            # Create indexes
-            await self.db.news.create_index([("url", 1)], unique=True)
-            await self.db.news.create_index([("category", 1), ("sent", 1)])
-            await self.db.news.create_index([("published_at", -1)])
+            # Ensure indexes exist (idempotent - no-op if already exists)
+            # These are created once and cached by MongoDB
+            await self.db.news.create_index([("url", 1)], unique=True, background=True)
+            await self.db.news.create_index([("category", 1), ("sent", 1)], background=True)
+            await self.db.news.create_index([("published_at", -1)], background=True)
             
             logger.info("Connected to MongoDB successfully")
         except Exception as e:

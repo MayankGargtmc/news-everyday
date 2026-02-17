@@ -1,0 +1,53 @@
+# Add to .gitignore to prevent committing secrets
+.env
+.env.local
+.env.*.local
+
+# WhatsApp session (contains auth tokens - NEVER commit!)
+whatsapp_session/
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+venv/
+env/
+.venv/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Cache
+.wwebjs_cache/
+.wwebjs_auth/
+
+# Node modules
+node_modules/
+package-lock.json
+
+# Logs
+*.log
+logs/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Database dumps
+*.dump
+dump.rdb
+
+# Pytest
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Build artifacts
+dist/
+build/
+*.egg-info/

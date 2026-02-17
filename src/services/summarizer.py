@@ -10,6 +10,7 @@ class Summarizer:
     def __init__(self):
         self.anthropic_client = None
         self.openai_client = None
+        self.gemini_model = None
         
         # Initialize clients if keys are available
         if settings.anthropic_api_key:
@@ -19,6 +20,16 @@ class Summarizer:
                 logger.info("Anthropic client initialized")
             except Exception as e:
                 logger.error(f"Failed to initialize Anthropic client: {e}")
+        
+        if settings.gemini_api_key:
+            try:
+                import google.generativeai as genai
+                genai.configure(api_key=settings.gemini_api_key)
+                # Use gemini-2.0-flash (free tier, fast)
+                self.gemini_model = genai.GenerativeModel('gemini-2.0-flash')
+                logger.info("Gemini client initialized")
+            except Exception as e:
+                logger.error(f"Failed to initialize Gemini client: {e}")
         
         if settings.openai_api_key:
             try:
@@ -34,10 +45,17 @@ class Summarizer:
         If no AI key is available, returns the original or cleaned up description
         """
         # If no AI clients available, return original
-        if not self.anthropic_client and not self.openai_client:
+        if not self.anthropic_client and not self.openai_client and not self.gemini_model:
             return self._fallback_summarize(title, description)
         
-        # Try Anthropic first (if available)
+        # Try Gemini first (free tier friendly)
+        if self.gemini_model:
+            try:
+                return await self._summarize_with_gemini(title, description)
+            except Exception as e:
+                logger.error(f"Gemini summarization failed: {e}")
+        
+        # Try Anthropic next (if available)
         if self.anthropic_client:
             try:
                 return await self._summarize_with_anthropic(title, description)
@@ -82,6 +100,30 @@ Provide ONLY the headline, no explanation."""
         
         summary = message.content[0].text.strip()
         return summary[:150]  # Ensure reasonable length
+    
+    async def _summarize_with_gemini(
+        self, 
+        title: str, 
+        description: Optional[str]
+    ) -> str:
+        """Summarize using Google Gemini"""
+        content = f"Title: {title}"
+        if description:
+            content += f"\nDescription: {description}"
+        
+        prompt = f"""Summarize this news article into a single, concise headline (max 100 characters) that is:
+- To the point and easily understandable
+- Written in active voice
+- Captures the key information
+- Suitable for WhatsApp messaging
+
+{content}
+
+Provide ONLY the headline, no explanation."""
+
+        response = self.gemini_model.generate_content(prompt)
+        summary = response.text.strip()
+        return summary[:150]
     
     async def _summarize_with_openai(
         self, 
@@ -130,4 +172,4 @@ Provide ONLY the headline, no explanation."""
     
     def has_ai_capability(self) -> bool:
         """Check if AI summarization is available"""
-        return bool(self.anthropic_client or self.openai_client)
+        return bool(self.anthropic_client or self.openai_client or self.gemini_model)

@@ -118,6 +118,8 @@ async def process_and_send_news():
                     limit=settings.news_per_category
                 )
                 
+                logger.info(f"Found {len(unsent)} unsent articles for {category.value}")
+                
                 all_articles_by_category[category] = [
                     NewsArticle(**article.model_dump()) for article in unsent
                 ]
@@ -127,19 +129,27 @@ async def process_and_send_news():
                 continue
         
         # 8. Send all news via WhatsApp
-        if all_articles_by_category:
-            await whatsapp_sender.send_daily_news(all_articles_by_category)
+        # Filter out empty categories
+        articles_to_send = {
+            cat: arts for cat, arts in all_articles_by_category.items() if arts
+        }
+        
+        total_articles = sum(len(arts) for arts in articles_to_send.values())
+        logger.info(f"Total articles to send: {total_articles} across {len(articles_to_send)} categories")
+        
+        if articles_to_send and total_articles > 0:
+            await whatsapp_sender.send_daily_news(articles_to_send)
             
             # 9. Mark articles as sent
             all_urls = [
                 article.url 
-                for articles in all_articles_by_category.values() 
+                for articles in articles_to_send.values() 
                 for article in articles
             ]
             marked_count = await mongodb.mark_as_sent(all_urls)
             logger.info(f"Marked {marked_count} articles as sent")
         else:
-            logger.warning("No articles to send")
+            logger.warning("No articles to send - check if articles exist with sent=false")
         
         # 10. Cleanup old articles
         await mongodb.cleanup_old_articles(days=30)
@@ -226,6 +236,105 @@ async def cleanup_old_articles(days: int = 30):
         }
     except Exception as e:
         logger.error(f"Error during cleanup: {e}")
+        return {"error": str(e)}
+
+@app.get("/debug/fetch/{category}")
+async def debug_fetch_category(category: str):
+    """Debug endpoint: Fetch and show raw articles for a category (without saving)"""
+    try:
+        cat = NewsCategory(category)
+        logger.info(f"[DEBUG] Fetching articles for {category}")
+        
+        # Fetch raw articles
+        articles = await news_fetcher.fetch_all(cat)
+        
+        return {
+            "category": category,
+            "total_fetched": len(articles),
+            "ai_enabled": settings.has_ai_summarization,
+            "newsapi_key_set": bool(settings.newsapi_key),
+            "articles": [
+                {
+                    "title": a.title,
+                    "description": a.description[:100] if a.description else None,
+                    "url": a.url,
+                    "source": a.source,
+                    "fetched_from": a.fetched_from.value
+                }
+                for a in articles[:10]
+            ]
+        }
+    except ValueError:
+        return {"error": f"Invalid category: {category}. Valid: {[c.value for c in NewsCategory]}"}
+    except Exception as e:
+        logger.error(f"[DEBUG] Error: {e}", exc_info=True)
+        return {"error": str(e), "type": type(e).__name__}
+
+@app.get("/debug/config")
+async def debug_config():
+    """Debug endpoint: Show current configuration (without secrets)"""
+    return {
+        "categories": settings.category_list,
+        "news_per_category": settings.news_per_category,
+        "send_time": settings.send_time,
+        "timezone": settings.timezone,
+        "ai": {
+            "gemini_enabled": bool(settings.gemini_api_key),
+            "anthropic_enabled": bool(settings.anthropic_api_key),
+            "openai_enabled": bool(settings.openai_api_key),
+            "has_any_ai": settings.has_ai_summarization
+        },
+        "news_apis": {
+            "newsapi_enabled": bool(settings.newsapi_key),
+            "guardian_enabled": bool(settings.guardian_api_key)
+        },
+        "whatsapp_group_id": settings.whatsapp_group_id or "NOT SET"
+    }
+
+@app.get("/debug/unsent")
+async def debug_unsent():
+    """Debug endpoint: Show all unsent articles in DB"""
+    try:
+        # Get unsent articles for each category
+        result = {}
+        for category_str in settings.category_list:
+            try:
+                category = NewsCategory(category_str)
+                # import pdb; pdb.set_trace()
+                unsent = await mongodb.get_unsent_articles(category=category, limit=10)
+                result[category_str] = {
+                    "count": len(unsent),
+                    "articles": [{"title": a.title[:50], "url": a.url} for a in unsent]
+                }
+            except Exception as e:
+                result[category_str] = {"error": str(e)}
+        
+        # Also get total counts
+        total_unsent = await mongodb.db.news.count_documents({"sent": False})
+        total_all = await mongodb.db.news.count_documents({})
+        
+        # DEBUG: Get distinct categories actually in DB
+        categories_in_db = await mongodb.db.news.distinct("category")
+        
+        # DEBUG: Sample one document to see structure
+        sample = await mongodb.db.news.find_one({"sent": False})
+        sample_info = None
+        if sample:
+            sample_info = {
+                "category": sample.get("category"),
+                "category_type": type(sample.get("category")).__name__,
+                "sent": sample.get("sent"),
+                "sent_type": type(sample.get("sent")).__name__
+            }
+        
+        return {
+            "total_documents": total_all,
+            "total_unsent": total_unsent,
+            "categories_in_db": categories_in_db,
+            "sample_document": sample_info,
+            "by_category": result
+        }
+    except Exception as e:
         return {"error": str(e)}
 
 if __name__ == "__main__":

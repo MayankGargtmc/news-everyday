@@ -1,0 +1,69 @@
+📰 *Daily News Digest* 📰
+_February 17, 2026_
+
+🚀 *STARTUPS*
+
+1. Why mental and emotional rehearsal — not just strategy — determines how founders perform under pressure.
+   🔗 https://www.entrepreneur.com/leadership/do-you-panic-under-pressure-youre-missing-this-skill/502223
+
+2. Here's how AI-powered intent signals let founders shape buying decisions before prospects ever compare competitors.
+   🔗 https://www.entrepreneur.com/growing-a-business/the-secret-to-winning-sales-before-competitors-even-show-up/502210
+
+3. According to a16z, it has eyes around the world in order to spot companies as early as local funds might.
+   🔗 https://techcrunch.com/2026/02/16/have-money-will-travel-a16zs-hunt-for-the-next-european-unicorn/
+
+4. The reason why this nascent startup had VCs lining up is the founders.They are so famed in the AI world, everyone tried to hire them.
+   🔗 https://techcrunch.com/2026/02/16/how-ricursive-intelligence-raised-335m-at-a-4b-valuation-in-4-months/
+
+5. What can entrepreneurs learn from the leaders who shaped a nation? More than you think.
+   🔗 https://www.entrepreneur.com/leadership/6-lessons-from-past-us-presidents-that-still-hold-up-today/502670
+
+🤖 *AI*
+
+1. You need to watch the intensely surreal cult classic Possession
+   🔗 https://www.theverge.com/entertainment/879602/cult-classic-possession-1981-review-isabelle-adjani
+
+2. AI forecasting model targets healthcare resource efficiency
+   🔗 https://www.artificialintelligence-news.com/news/ai-forecasting-model-targets-healthcare-resource-efficiency/
+
+3. Salesforce rolls out new Slackbot AI agent as it battles Microsoft and Google in workplace AI
+   🔗 https://venturebeat.com/technology/salesforce-rolls-out-new-slackbot-ai-agent-as-it-battles-microsoft-and
+
+🏛️ *POLITICS*
+
+1. Thirty councils across England now have to organise local polls after the government abandoned plans to delay.
+   🔗 https://www.bbc.com/news/articles/c043z5rzwg7o?at_medium=RSS&at_campaign=rss
+
+2. Gorton and Denton by-election candidates from five parties go head to head in a BBC debate.
+   🔗 https://www.bbc.com/news/articles/c98q4e59rj9o?at_medium=RSS&at_campaign=rss
+
+⚽ *SPORTS*
+
+1. The Champions League returns this week and some of Europe's biggest teams will be back in action a lot earlier than they would have hoped.
+   🔗 https://www.bbc.com/sport/football/articles/c5y2y7y2pwwo?at_medium=RSS&at_campaign=rss
+
+2. One set of clubs dominate the Champions League, another win their domestic title every year but cannot compete - does European football have a problem
+   🔗 https://www.bbc.com/sport/football/articles/cgmzylx4004o?at_medium=RSS&at_campaign=rss
+
+3. The United States' Elana Meyers Taylor won the women's monobob title Monday to win her first Olympic gold medal at age 41.
+   🔗 https://www.espn.com/olympics/story/_/id/47949476/usa-elana-meyers-taylor-41-wins-1st-olympic-gold-monobob
+
+4. The Americans continued their dominant run through the women's hockey tournament, routing Sweden 5-0 to reach the gold medal game vs. Canada.
+   🔗 https://www.espn.com/olympics/story/_/id/47948469/us-women-hockey-blanks-sweden-play-olympic-gold
+
+5. Heise 3 lifts ISU hours after sister scores for U.S.
+   🔗 https://www.espn.com/mens-college-basketball/story/_/id/47952219/nate-heise-fuels-no-6-iowa-state-win-no-2-houston
+
+💻 *TECHNOLOGY*
+
+1. Apple starts testing end-to-end encrypted RCS messages on iPhone
+   🔗 https://www.theverge.com/tech/879792/apple-iphone-android-rcs-messages-end-to-end-encrypted
+
+2. Apple’s Podcasts app will let you ‘seamlessly’ switch between audio and video shows
+   🔗 https://www.theverge.com/tech/879749/apple-podcasts-video-swap-hls-live-streaming
+
+3. Anthropic launches Cowork, a Claude Desktop agent that works in your files — no coding required
+   🔗 https://venturebeat.com/technology/anthropic-launches-cowork-a-claude-desktop-agent-that-works-in-your-files-no
+
+━━━━━━━━━━━━━━━
+_Powered by NewsBot_ 🤖

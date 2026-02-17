@@ -1,3 +1,4 @@
+import httpx
 import asyncio
 import logging
 from typing import List, Dict
@@ -8,41 +9,27 @@ from ..config.settings import settings
 logger = logging.getLogger(__name__)
 
 class WhatsAppSender:
-    """
-    Send messages via WhatsApp
-    Note: This is a placeholder implementation. 
-    For actual implementation, you'll need to:
-    1. Install whatsapp-web.js or similar (requires Node.js bridge)
-    2. Or use Baileys library with Python wrapper
-    3. Or use WhatsApp Business API
-    """
-    
     def __init__(self):
-        self.client = None
+        self.bridge_url = "http://localhost:3000"
         self.initialized = False
     
     async def initialize(self):
-        """Initialize WhatsApp client"""
+        """Check if WhatsApp bridge is ready"""
         try:
-            # TODO: Implement actual WhatsApp client initialization
-            # For now, this is a placeholder
-            logger.info("WhatsApp sender initialized (placeholder)")
-            self.initialized = True
-            
-            # Example using whatsapp-web.js via subprocess (requires Node.js setup):
-            # import subprocess
-            # subprocess.Popen(['node', 'whatsapp_bridge.js'])
-            
+            async with httpx.AsyncClient() as client:
+                response = await client.get(f"{self.bridge_url}/health")
+                data = response.json()
+                self.initialized = data.get('ready', False)
+                
+                if self.initialized:
+                    logger.info("WhatsApp bridge is ready")
+                else:
+                    logger.warning("WhatsApp bridge is running but not authenticated")
         except Exception as e:
-            logger.error(f"Failed to initialize WhatsApp: {e}")
-            raise
+            logger.error(f"Failed to connect to WhatsApp bridge: {e}")
     
     async def send_daily_news(self, articles_by_category: Dict[NewsCategory, List[NewsArticle]]):
         """Send formatted daily news to WhatsApp group"""
-        if not self.initialized:
-            logger.warning("WhatsApp not initialized")
-            return
-        
         message = self._format_message(articles_by_category)
         
         try:
@@ -51,6 +38,29 @@ class WhatsAppSender:
         except Exception as e:
             logger.error(f"Failed to send daily news: {e}")
             raise
+    
+    async def _send_message(self, message: str):
+        """Send message via WhatsApp bridge"""
+        logger.info(f"Sending message to WhatsApp group: {settings.whatsapp_group_id}")
+        logger.info(f"Message length: {len(message)}")
+        logger.info(f"Message preview:\n{message[:500]}\n---END PREVIEW---")
+        try:
+            async with httpx.AsyncClient(timeout=30.0) as client:
+                response = await client.post(
+                    f"{self.bridge_url}/send",
+                    json={
+                        "chatId": settings.whatsapp_group_id,
+                        "message": message
+                    }
+                )
+                response.raise_for_status()
+                logger.info("Message sent via WhatsApp bridge")
+        except Exception as e:
+            logger.error(f"Error sending message: {e}")
+            # Fallback: save to file
+            with open("last_message.txt", "w", encoding="utf-8") as f:
+                f.write(message)
+            logger.info("Message saved to last_message.txt")
     
     def _format_message(self, articles_by_category: Dict[NewsCategory, List[NewsArticle]]) -> str:
         """Format articles into WhatsApp message"""
@@ -88,31 +98,6 @@ class WhatsAppSender:
         
         return "\n".join(lines)
     
-    async def _send_message(self, message: str):
-        """
-        Send message to WhatsApp group
-        TODO: Implement actual sending logic
-        """
-        # Placeholder implementation
-        logger.info("=" * 50)
-        logger.info("MESSAGE TO SEND:")
-        logger.info("=" * 50)
-        logger.info(message)
-        logger.info("=" * 50)
-        
-        # TODO: Implement actual WhatsApp sending
-        # Example with whatsapp-web.js bridge:
-        # await self.client.sendMessage(settings.whatsapp_group_id, message)
-        
-        # For testing, write to file
-        with open("last_message.txt", "w", encoding="utf-8") as f:
-            f.write(message)
-        
-        logger.info("Message saved to last_message.txt")
-        
-        # Simulate delay
-        await asyncio.sleep(1)
-    
     async def disconnect(self):
         """Disconnect WhatsApp client"""
         if self.client:
@@ -120,41 +105,3 @@ class WhatsAppSender:
             logger.info("WhatsApp disconnected")
             self.initialized = False
 
-
-# Node.js bridge example (save as whatsapp_bridge.js):
-"""
-const { Client, LocalAuth } = require('whatsapp-web.js');
-const qrcode = require('qrcode-terminal');
-const express = require('express');
-const app = express();
-
-const client = new Client({
-    authStrategy: new LocalAuth({ dataPath: './whatsapp_session' })
-});
-
-client.on('qr', (qr) => {
-    qrcode.generate(qr, { small: true });
-});
-
-client.on('ready', () => {
-    console.log('WhatsApp client is ready!');
-});
-
-app.use(express.json());
-
-app.post('/send', async (req, res) => {
-    try {
-        const { chatId, message } = req.body;
-        await client.sendMessage(chatId, message);
-        res.json({ success: true });
-    } catch (error) {
-        res.status(500).json({ error: error.message });
-    }
-});
-
-app.listen(3000, () => {
-    console.log('WhatsApp bridge running on port 3000');
-});
-
-client.initialize();
-"""

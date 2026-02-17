@@ -12,7 +12,8 @@ class Settings(BaseSettings):
     newsapi_key: Optional[str] = None
     guardian_api_key: Optional[str] = None
     
-    # AI Summarization
+    # AI Summarization (Gemini is free-tier friendly)
+    gemini_api_key: Optional[str] = None
     anthropic_api_key: Optional[str] = None
     openai_api_key: Optional[str] = None
     
@@ -38,6 +39,6 @@ class Settings(BaseSettings):
     
     @property
     def has_ai_summarization(self) -> bool:
-        return bool(self.anthropic_api_key or self.openai_api_key)
+        return bool(self.anthropic_api_key or self.openai_api_key or self.gemini_api_key)
 
 settings = Settings()
